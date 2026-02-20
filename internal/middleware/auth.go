@@ -3,12 +3,12 @@ package middleware
 import (
 	"net/http"
 
-	"github.com/templui/goilerplate/internal/ctxkeys"
-	"github.com/templui/goilerplate/internal/service"
+	"github.com/kakarotDevs/mygoilerplate/internal/ctxkeys"
+	"github.com/kakarotDevs/mygoilerplate/internal/service"
 )
 
-// AuthMiddleware checks for JWT token and adds user + profile + subscription to context if valid
-func AuthMiddleware(authService *service.AuthService, userService *service.UserService, profileService *service.ProfileService, subscriptionService *service.SubscriptionService) func(http.Handler) http.Handler {
+// AuthMiddleware checks for JWT token and adds user + profile to context if valid
+func AuthMiddleware(authService *service.AuthService, userService *service.UserService, profileService *service.ProfileService) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			// Get JWT from cookie
@@ -55,18 +55,9 @@ func AuthMiddleware(authService *service.AuthService, userService *service.UserS
 				return
 			}
 
-			subscription, err := subscriptionService.Subscription(userID)
-			if err != nil {
-				// Subscription not found - something wrong, clear cookie
-				authService.ClearJWTCookie(w)
-				next.ServeHTTP(w, r)
-				return
-			}
-
-			// Add user + profile + subscription to context
+			// Add user + profile to context
 			ctx := ctxkeys.WithUser(r.Context(), user)
 			ctx = ctxkeys.WithProfile(ctx, profile)
-			ctx = ctxkeys.WithSubscription(ctx, subscription)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}

@@ -1,11 +1,12 @@
 package blocks
 
 import (
-	"github.com/templui/goilerplate/internal/ctxkeys"
-	"github.com/templui/goilerplate/internal/ui/components/button"
-	"github.com/templui/goilerplate/internal/ui/components/csrf"
-	"github.com/templui/goilerplate/internal/ui/components/icon"
-	"github.com/templui/goilerplate/internal/ui/components/sheet"
+	"github.com/kakarotDevs/mygoilerplate/internal/ctxkeys"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/button"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/csrf"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/dropdown"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/icon"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/sheet"
 )
 
 templ Navbar() {
@@ -14,30 +15,33 @@ templ Navbar() {
 		<div class="container mx-auto px-4 py-4 flex justify-between items-center">
 			<!-- Left: Logo and Desktop Nav -->
 			<div class="flex items-center gap-6">
-				@button.Button(button.Props{
-					Href:    "/",
-					Variant: button.VariantGhost,
-					Size:    button.SizeSm,
-					Class:   "font-bold",
-				}) {
-					@icon.Layers()
-					{ cfg.AppName }
-				}
+			<a href="/" class="flex items-center">
+				<img
+					src="/assets/img/fisherblue-light.svg"
+					alt="Fisher Electrical, Air, and Solar"
+					class="h-8 w-auto dark:hidden"
+				/>
+				<img
+					src="/assets/img/fisherblue.svg"
+					alt="Fisher Electrical, Air, and Solar"
+					class="h-8 w-auto hidden dark:block"
+				/>
+			</a>
 				<!-- Desktop Navigation -->
 				<div class="hidden md:flex gap-2">
 					@button.Button(button.Props{
-						Href:    "/#features",
+						Href:    "/#services",
 						Variant: button.VariantGhost,
 						Size:    button.SizeSm,
 					}) {
-						Features
+						Services
 					}
 					@button.Button(button.Props{
-						Href:    "/#pricing",
+						Href:    "/#projects",
 						Variant: button.VariantGhost,
 						Size:    button.SizeSm,
 					}) {
-						Pricing
+						Projects
 					}
 					@button.Button(button.Props{
 						Href:    "/#faq",
@@ -47,74 +51,102 @@ templ Navbar() {
 						FAQ
 					}
 					@button.Button(button.Props{
+						Href:    "/#contact",
+						Variant: button.VariantGhost,
+						Size:    button.SizeSm,
+					}) {
+						Contact
+					}
+					@button.Button(button.Props{
 						Href:    "/blog",
 						Variant: button.VariantGhost,
 						Size:    button.SizeSm,
 					}) {
 						Blog
 					}
-					@button.Button(button.Props{
-						Href:    "/docs",
-						Variant: button.VariantGhost,
-						Size:    button.SizeSm,
-					}) {
-						Docs
-					}
 				</div>
 			</div>
 			<!-- Right: Desktop Actions and Mobile Menu -->
 			<div class="flex gap-2 items-center">
 				{{ user := ctxkeys.User(ctx) }}
+				{{ profile := ctxkeys.Profile(ctx) }}
 				if user != nil {
 					<!-- Logged in: Show Dashboard + User Info -->
 					<div class="hidden md:flex gap-2 items-center">
 						@button.Button(button.Props{
-							Href:    "/app/dashboard",
-							Variant: button.VariantGhost,
+							Href:    "mailto:" + cfg.SupportEmail,
+							Variant: button.VariantOutline,
 							Size:    button.SizeSm,
 						}) {
-							@icon.LayoutDashboard(icon.Props{Size: 16})
-							Dashboard
+							Get a Quote
 						}
-						<form action="/auth/logout" method="POST">
-							@csrf.Token()
-							@button.Button(button.Props{
-								Type:    "submit",
-								Variant: button.VariantOutline,
-								Size:    button.SizeSm,
-							}) {
-								Logout
+						@dropdown.Dropdown() {
+							@dropdown.Trigger() {
+								@button.Button(button.Props{
+									Variant: button.VariantOutline,
+									Size:    button.SizeSm,
+								}) {
+									@icon.User(icon.Props{Size: 16, Class: "mr-2"})
+									Account
+								}
 							}
-						</form>
+							@dropdown.Content(dropdown.ContentProps{Class: "w-48"}) {
+								@dropdown.Label() {
+									if profile != nil {
+										{ profile.Name }
+									} else {
+										{ user.Email }
+									}
+								}
+								@dropdown.Separator()
+								@dropdown.Item(dropdown.ItemProps{Href: "/app/orders"}) {
+									@icon.CreditCard(icon.Props{Size: 16, Class: "mr-2"})
+									Orders
+								}
+								@dropdown.Item(dropdown.ItemProps{Href: "/app/settings"}) {
+									@icon.Settings(icon.Props{Size: 16, Class: "mr-2"})
+									Settings
+								}
+								@dropdown.Separator()
+								<form action="/auth/logout" method="POST" class="contents">
+									@csrf.Token()
+									@dropdown.Item(dropdown.ItemProps{
+										Attributes: templ.Attributes{"type": "submit"},
+									}) {
+										@icon.LogOut(icon.Props{Size: 16, Class: "mr-2"})
+										Log out
+									}
+								</form>
+							}
+						}
 						@ThemeSwitcher()
 					</div>
 					<!-- Mobile: Dashboard Button -->
 					@button.Button(button.Props{
-						Href:  "/app/dashboard",
+						Href:  "mailto:" + cfg.SupportEmail,
 						Size:  button.SizeSm,
 						Class: "md:hidden",
 					}) {
-						@icon.LayoutDashboard(icon.Props{Size: 16})
-						Dashboard
+						Get a Quote
 					}
 				} else {
-					<!-- Not logged in: Show Get Started -->
+					<!-- Not logged in: Show Get Quote -->
 					<div class="hidden md:flex gap-2 items-center">
 						@button.Button(button.Props{
-							Href: "/auth",
+							Href: "mailto:" + cfg.SupportEmail,
 							Size: button.SizeSm,
 						}) {
-							Get Started
+							Get a Quote
 						}
 						@ThemeSwitcher()
 					</div>
 					<!-- Mobile: Get Started + Menu -->
 					@button.Button(button.Props{
-						Href:  "/auth",
+						Href:  "mailto:" + cfg.SupportEmail,
 						Size:  button.SizeSm,
 						Class: "md:hidden",
 					}) {
-						Get Started
+						Get a Quote
 					}
 				}
 				<!-- Mobile Menu Sheet -->
@@ -152,23 +184,23 @@ templ MobileNav() {
 				@sheet.Close(sheet.CloseProps{
 					Class: "flex items-center px-3 py-2 rounded-md hover:bg-accent text-foreground w-full text-left",
 				}) {
-					<a href="/#features" class="w-full">Features</a>
+					<a href="/#services" class="w-full">Services</a>
 				}
 				@sheet.Close(sheet.CloseProps{
 					Class: "flex items-center px-3 py-2 rounded-md hover:bg-accent text-foreground w-full text-left",
 				}) {
-					<a href="/#pricing" class="w-full">Pricing</a>
+					<a href="/#projects" class="w-full">Projects</a>
 				}
 				@sheet.Close(sheet.CloseProps{
 					Class: "flex items-center px-3 py-2 rounded-md hover:bg-accent text-foreground w-full text-left",
 				}) {
 					<a href="/#faq" class="w-full">FAQ</a>
 				}
+				<a href="/#contact" class="flex items-center px-3 py-2 rounded-md hover:bg-accent text-foreground">
+					Contact
+				</a>
 				<a href="/blog" class="flex items-center px-3 py-2 rounded-md hover:bg-accent text-foreground">
 					Blog
-				</a>
-				<a href="/docs" class="flex items-center px-3 py-2 rounded-md hover:bg-accent text-foreground">
-					Documentation
 				</a>
 			</div>
 			<!-- Actions -->
@@ -176,11 +208,25 @@ templ MobileNav() {
 				{{ user := ctxkeys.User(ctx) }}
 				if user != nil {
 					@button.Button(button.Props{
-						Href:      "/app/dashboard",
+						Href:      "mailto:" + ctxkeys.Config(ctx).SupportEmail,
 						FullWidth: true,
 					}) {
-						@icon.LayoutDashboard(icon.Props{Size: 16})
-						Dashboard
+						Get a Quote
+					}
+					@button.Button(button.Props{
+						Href:      "/app/orders",
+						FullWidth: true,
+					}) {
+						@icon.CreditCard(icon.Props{Size: 16})
+						Orders
+					}
+					@button.Button(button.Props{
+						Href:      "/app/settings",
+						Variant:   button.VariantOutline,
+						FullWidth: true,
+					}) {
+						@icon.Settings(icon.Props{Size: 16})
+						Settings
 					}
 					<form action="/auth/logout" method="POST">
 						@csrf.Token()
@@ -194,10 +240,10 @@ templ MobileNav() {
 					</form>
 				} else {
 					@button.Button(button.Props{
-						Href:      "/auth",
+						Href:      "mailto:" + ctxkeys.Config(ctx).SupportEmail,
 						FullWidth: true,
 					}) {
-						Get Started
+						Get a Quote
 					}
 				}
 			</div>

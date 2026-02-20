@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/jmoiron/sqlx"
-	"github.com/templui/goilerplate/internal/model"
+	"github.com/kakarotDevs/mygoilerplate/internal/model"
 )
 
 const (

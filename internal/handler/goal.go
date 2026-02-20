@@ -7,12 +7,12 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/templui/goilerplate/internal/ctxkeys"
-	"github.com/templui/goilerplate/internal/model"
-	"github.com/templui/goilerplate/internal/service"
-	"github.com/templui/goilerplate/internal/ui"
-	"github.com/templui/goilerplate/internal/ui/components/toast"
-	"github.com/templui/goilerplate/internal/ui/pages"
+	"github.com/kakarotDevs/mygoilerplate/internal/ctxkeys"
+	"github.com/kakarotDevs/mygoilerplate/internal/model"
+	"github.com/kakarotDevs/mygoilerplate/internal/service"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/toast"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/pages"
 )
 
 type GoalHandler struct {
@@ -82,16 +82,6 @@ func (h *GoalHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	_, err := h.goalService.Create(user.ID, title, description)
-	if err == service.ErrGoalLimitReached {
-		ui.RenderOOB(w, r, toast.Toast(toast.Props{
-			Title:       "Upgrade Required",
-			Description: "Upgrade to Pro for unlimited goals",
-			Variant:     toast.VariantError,
-			Icon:        true,
-			Dismissible: true,
-		}), "beforeend:#toast-container")
-		return
-	}
 
 	if err != nil {
 		slog.Error("failed to create goal", "error", err, "user_id", user.ID)
@@ -413,12 +403,7 @@ func (h *GoalHandler) DeleteDialog(w http.ResponseWriter, r *http.Request) {
 
 func (h *GoalHandler) Export(w http.ResponseWriter, r *http.Request) {
 	user := ctxkeys.User(r.Context())
-	subscription := ctxkeys.Subscription(r.Context())
 
-	if !subscription.HasFeature(model.FeatureExport) {
-		http.Error(w, "Upgrade to Pro to export your goals", http.StatusForbidden)
-		return
-	}
 
 	goals, err := h.goalService.Goals(user.ID, "")
 	if err != nil {

@@ -3,9 +3,9 @@ package service
 import (
 	"strings"
 
-	"github.com/templui/goilerplate/internal/model"
-	"github.com/templui/goilerplate/internal/repository"
-	"github.com/templui/goilerplate/internal/validation"
+	"github.com/kakarotDevs/mygoilerplate/internal/model"
+	"github.com/kakarotDevs/mygoilerplate/internal/repository"
+	"github.com/kakarotDevs/mygoilerplate/internal/validation"
 )
 
 type ProfileService struct {

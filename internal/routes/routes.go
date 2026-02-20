@@ -4,27 +4,26 @@ import (
 	"io/fs"
 	"net/http"
 
-	"github.com/templui/goilerplate/assets"
-	"github.com/templui/goilerplate/internal/app"
-	"github.com/templui/goilerplate/internal/handler"
-	"github.com/templui/goilerplate/internal/middleware"
+	"github.com/kakarotDevs/mygoilerplate/assets"
+	"github.com/kakarotDevs/mygoilerplate/internal/app"
+	"github.com/kakarotDevs/mygoilerplate/internal/handler"
+	"github.com/kakarotDevs/mygoilerplate/internal/middleware"
 )
 
 func SetupRoutes(app *app.App) http.Handler {
 	// Handlers
 	home := handler.NewHomeHandler()
-	seo := handler.NewSEOHandler(app.BlogService, app.DocsService, app.Cfg.AppURL)
+	seo := handler.NewSEOHandler(app.BlogService, app.ShopService, app.Cfg.AppURL)
 	blog := handler.NewBlogHandler(app.BlogService)
-	docs := handler.NewDocsHandler(app.DocsService)
+	orders := handler.NewOrderHandler(app.CartService, app.OrderService)
 	legal := handler.NewLegalHandler(app.LegalService)
 	newsletter := handler.NewNewsletterHandler(app.EmailService)
-	auth := handler.NewAuthHandler(app.AuthService, app.UserService, app.SubscriptionService, app.Cfg)
+	auth := handler.NewAuthHandler(app.AuthService, app.UserService, app.Cfg)
 	account := handler.NewAccountHandler(app.AuthService, app.UserService, app.FileService)
 	profile := handler.NewProfileHandler(app.ProfileService)
 	dashboard := handler.NewDashboardHandler(app.GoalService)
 	settings := handler.NewSettingsHandler()
 	goal := handler.NewGoalHandler(app.GoalService)
-	billing := handler.NewBillingHandler(app.SubscriptionService, app.PaymentService)
 
 	mux := http.NewServeMux()
 
@@ -47,8 +46,6 @@ func SetupRoutes(app *app.App) http.Handler {
 	mux.HandleFunc("GET /blog", blog.ListPosts)
 	mux.HandleFunc("GET /blog/{slug}", blog.ShowPost)
 	mux.HandleFunc("GET /blog/tag/{tag}", blog.ListByTag)
-	mux.HandleFunc("GET /docs", docs.ShowDocs)
-	mux.HandleFunc("GET /docs/", docs.ShowDocs)
 	mux.HandleFunc("GET /legal/{page}", legal.ShowPage)
 
 	// Newsletter
@@ -88,6 +85,8 @@ func SetupRoutes(app *app.App) http.Handler {
 	// App Pages
 	mux.HandleFunc("GET /app/dashboard", middleware.RequireAuth(dashboard.DashboardPage))
 	mux.HandleFunc("GET /app/settings", middleware.RequireAuth(settings.SettingsPage))
+	mux.HandleFunc("GET /app/orders", middleware.RequireAuth(orders.OrdersPage))
+	mux.HandleFunc("GET /app/orders/{id}", middleware.RequireAuth(orders.OrderDetailPage))
 
 	// Profile
 	mux.HandleFunc("PATCH /app/profile/name", middleware.RequireAuth(profile.UpdateName))
@@ -100,11 +99,6 @@ func SetupRoutes(app *app.App) http.Handler {
 	mux.HandleFunc("POST /app/account/password/set", middleware.RequireAuth(account.SetPassword))
 	mux.HandleFunc("DELETE /app/account/password", middleware.RequireAuth(account.RemovePassword))
 	mux.HandleFunc("DELETE /app/account", middleware.RequireAuth(account.DeleteAccount))
-
-	// Billing
-	mux.HandleFunc("GET /app/billing", middleware.RequireAuth(billing.BillingPage))
-	mux.HandleFunc("POST /app/billing/checkout", middleware.RequireAuth(billing.CreateCheckout))
-	mux.HandleFunc("GET /app/billing/portal", middleware.RequireAuth(billing.CustomerPortal))
 
 	// Goals
 	mux.HandleFunc("GET /app/goals", middleware.RequireAuth(goal.GoalsPage))
@@ -121,13 +115,6 @@ func SetupRoutes(app *app.App) http.Handler {
 	mux.HandleFunc("DELETE /app/goals/{id}/entries/{step}", middleware.RequireAuth(goal.UncompleteEntry))
 
 	// ============================================================================
-	// WEBHOOKS
-	// ============================================================================
-
-	// Payment provider webhook (works with both Polar and Stripe)
-	mux.HandleFunc("POST /webhooks/payment", billing.Webhook)
-
-	// ============================================================================
 	// FALLBACK
 	// ============================================================================
 
@@ -137,12 +124,12 @@ func SetupRoutes(app *app.App) http.Handler {
 	// Global middleware - executed in order (top to bottom)
 	handler := middleware.Chain(
 		mux,
-		middleware.Config(app.Cfg),  // Config must be first (needed by SecurityHeaders for S3 endpoint)
-		middleware.NonceMiddleware,  // Generate CSP nonce for each request (must be before SecurityHeaders)
-		middleware.SecurityHeaders,  // Security headers for all responses (XSS, clickjacking, etc.)
+		middleware.Config(app.Cfg), // Config must be first (needed by SecurityHeaders for S3 endpoint)
+		middleware.NonceMiddleware, // Generate CSP nonce for each request (must be before SecurityHeaders)
+		middleware.SecurityHeaders, // Security headers for all responses (XSS, clickjacking, etc.)
 		middleware.RequestLogging,
-		middleware.CSRFProtection,   // CSRF protection for all state-changing requests
-		middleware.AuthMiddleware(app.AuthService, app.UserService, app.ProfileService, app.SubscriptionService),
+		middleware.CSRFProtection, // CSRF protection for all state-changing requests
+		middleware.AuthMiddleware(app.AuthService, app.UserService, app.ProfileService),
 		middleware.WithURLPath,
 	)
 

@@ -7,12 +7,11 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/templui/goilerplate/internal/model"
-	"github.com/templui/goilerplate/internal/repository"
+	"github.com/kakarotDevs/mygoilerplate/internal/model"
+	"github.com/kakarotDevs/mygoilerplate/internal/repository"
 )
 
 var (
-	ErrGoalLimitReached     = errors.New("free plan goal limit reached")
 	ErrInvalidStep          = errors.New("invalid step: must complete previous steps first")
 	ErrGoalAlreadyCompleted = errors.New("goal already completed")
 )
@@ -21,42 +20,21 @@ type GoalService struct {
 	repo                repository.GoalRepository
 	entryRepo           repository.GoalEntryRepository
 	fileRepo            repository.FileRepository
-	subscriptionService *SubscriptionService
 }
 
 func NewGoalService(
 	repo repository.GoalRepository,
 	entryRepo repository.GoalEntryRepository,
 	fileRepo repository.FileRepository,
-	subscriptionService *SubscriptionService,
 ) *GoalService {
 	return &GoalService{
 		repo:                repo,
 		entryRepo:           entryRepo,
 		fileRepo:            fileRepo,
-		subscriptionService: subscriptionService,
 	}
 }
 
 func (s *GoalService) Create(userID, title, description string) (*model.Goal, error) {
-	subscription, err := s.subscriptionService.Subscription(userID)
-	if err != nil {
-		return nil, err
-	}
-
-	// Check goal limit based on plan
-	limit := subscription.GetGoalLimit()
-	if limit != -1 { // -1 means unlimited
-		count, err := s.repo.CountUserGoals(userID)
-		if err != nil {
-			return nil, err
-		}
-
-		if count >= limit {
-			return nil, ErrGoalLimitReached
-		}
-	}
-
 	now := time.Now()
 	goal := &model.Goal{
 		ID:          uuid.New().String(),
@@ -69,7 +47,7 @@ func (s *GoalService) Create(userID, title, description string) (*model.Goal, er
 		UpdatedAt:   now,
 	}
 
-	err = s.repo.Create(goal)
+	err := s.repo.Create(goal)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create goal: %w", err)
 	}

@@ -4,10 +4,10 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/templui/goilerplate/internal/app"
-	"github.com/templui/goilerplate/internal/config"
-	"github.com/templui/goilerplate/internal/logger"
-	"github.com/templui/goilerplate/internal/routes"
+	"github.com/kakarotDevs/mygoilerplate/internal/app"
+	"github.com/kakarotDevs/mygoilerplate/internal/config"
+	"github.com/kakarotDevs/mygoilerplate/internal/logger"
+	"github.com/kakarotDevs/mygoilerplate/internal/routes"
 )
 
 func main() {

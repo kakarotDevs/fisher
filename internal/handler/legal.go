@@ -3,9 +3,9 @@ package handler
 import (
 	"net/http"
 
-	"github.com/templui/goilerplate/internal/service"
-	"github.com/templui/goilerplate/internal/ui"
-	"github.com/templui/goilerplate/internal/ui/pages"
+	"github.com/kakarotDevs/mygoilerplate/internal/service"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/pages"
 )
 
 type LegalHandler struct {
@@ -29,7 +29,7 @@ func NewLegalHandler(legalService *service.LegalService) *LegalHandler {
 
 func (h *LegalHandler) ShowPage(w http.ResponseWriter, r *http.Request) {
 	slug := r.PathValue("page")
-	
+
 	page, err := h.legalService.Page(slug)
 	if err != nil {
 		w.WriteHeader(http.StatusNotFound)

@@ -7,7 +7,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
-	"github.com/templui/goilerplate/internal/model"
+	"github.com/kakarotDevs/mygoilerplate/internal/model"
 )
 
 var (
@@ -122,4 +122,3 @@ func (r *tokenRepository) CleanupExpired(olderThan time.Duration) (int64, error)
 
 	return rowsAffected, nil
 }
-

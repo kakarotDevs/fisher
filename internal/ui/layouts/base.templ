@@ -1,16 +1,17 @@
 package layouts
 
-import "github.com/templui/goilerplate/internal/ui/components/input"
-import "github.com/templui/goilerplate/internal/ui/components/dialog"
-import "github.com/templui/goilerplate/internal/ui/components/sidebar"
-import "github.com/templui/goilerplate/internal/ui/components/collapsible"
-import "github.com/templui/goilerplate/internal/ctxkeys"
-import "github.com/templui/goilerplate/internal/ui/components/dropdown"
-import "github.com/templui/goilerplate/internal/ui/components/popover"
-import "github.com/templui/goilerplate/internal/ui/components/toast"
-import "github.com/templui/goilerplate/internal/ui/components/calendar"
-import "github.com/templui/goilerplate/internal/ui/components/datepicker"
-import "github.com/templui/goilerplate/internal/ui/components/progress"
+import "github.com/kakarotDevs/mygoilerplate/internal/ui/components/input"
+import "github.com/kakarotDevs/mygoilerplate/internal/ui/components/dialog"
+import "github.com/kakarotDevs/mygoilerplate/internal/ui/components/sidebar"
+import "github.com/kakarotDevs/mygoilerplate/internal/ui/components/collapsible"
+import "github.com/kakarotDevs/mygoilerplate/internal/ctxkeys"
+import "github.com/kakarotDevs/mygoilerplate/internal/ui/components/dropdown"
+import "github.com/kakarotDevs/mygoilerplate/internal/ui/components/popover"
+import "github.com/kakarotDevs/mygoilerplate/internal/ui/components/toast"
+import "github.com/kakarotDevs/mygoilerplate/internal/ui/components/calendar"
+import "github.com/kakarotDevs/mygoilerplate/internal/ui/components/carousel"
+import "github.com/kakarotDevs/mygoilerplate/internal/ui/components/datepicker"
+import "github.com/kakarotDevs/mygoilerplate/internal/ui/components/progress"
 import "fmt"
 import "time"
 
@@ -33,7 +34,7 @@ templ Base(props ...SEOProps) {
 				{{ cfg := ctxkeys.Config(ctx) }}
 				<title>{ cfg.AppName }</title>
 			}
-			<link rel="icon" type="image/x-icon" href="/assets/favicon/favicon.ico"/>
+			<link rel="icon" type="image/x-icon" href="/assets/img/brizdoors-icon-dark-32.ico"/>
 			<link href={ "/assets/css/output.css?v=" + templ.EscapeString(fmt.Sprintf("%d", time.Now().Unix())) } rel="stylesheet"/>
 			<script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.7/dist/htmx.min.js" integrity="sha384-ZBXiYtYQ6hJ2Y0ZNoYuI+Nq5MqWBr+chMrS/RkXpNzQCApHEhOt2aY8EJgqwHLkJ" crossorigin="anonymous"></script>
 			// Component scripts
@@ -45,12 +46,15 @@ templ Base(props ...SEOProps) {
 			@popover.Script()
 			@toast.Script()
 			@calendar.Script()
+			@carousel.Script()
 			@datepicker.Script()
 			@progress.Script()
 			// Site-wide enhancements
 			@themeScript()
 			// Must run before body to prevent flash
 			@smoothScrollScript()
+			// Rotate text animation for buttons
+			@rotateTextScript()
 			// HTMX CSRF configuration
 			@htmxCSRFScript()
 			// Analytics
@@ -58,18 +62,6 @@ templ Base(props ...SEOProps) {
 		</head>
 		<body class="min-h-screen">
 			{ children... }
-			// Global Toast Container
-			<div id="toast-container"></div>
-			// Built with goilerplate Badge
-			<a
-				href="https://goilerplate.com"
-				target="_blank"
-				rel="noopener"
-				class="fixed bottom-4 right-4 z-40 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground border border-border rounded-full bg-background/80 backdrop-blur-sm transition-all hover:scale-105 hover:shadow-md flex items-center gap-2"
-			>
-				<span class="w-2 h-2 rounded-full bg-foreground animate-pulse"></span>
-				Built with goilerplate
-			</a>
 		</body>
 	</html>
 }
@@ -117,7 +109,7 @@ templ themeScript() {
 		if (localStorage.theme === 'dark' || (!localStorage.theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
 			document.documentElement.classList.add('dark');
 		}
-		
+
 		// Theme toggle handler
 		document.addEventListener('click', (e) => {
 			if (e.target.closest('[data-theme-switcher]')) {
@@ -166,6 +158,64 @@ templ htmxCSRFScript() {
 					event.detail.headers['X-CSRF-Token'] = meta.getAttribute('content');
 				}
 			});
+		});
+	</script>
+}
+
+templ rotateTextScript() {
+	<script nonce={ templ.GetNonce(ctx) }>
+		const wrapRotateText = (root = document) => {
+			const targets = root.querySelectorAll('[data-rotate-text]:not([data-rotate-processed])');
+			targets.forEach((el) => {
+				el.setAttribute('data-rotate-processed', 'true');
+				let index = 0;
+				const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+				const textNodes = [];
+				while (walker.nextNode()) {
+					textNodes.push(walker.currentNode);
+				}
+				textNodes.forEach((node) => {
+					const text = node.textContent;
+					if (!text || text.trim() == "") {
+						return;
+					}
+					const fragment = document.createDocumentFragment();
+					const group = document.createElement('span');
+					group.className = 'fx-rotator-group';
+					for (const ch of text) {
+						if (ch === ' ') {
+							const space = document.createElement('span');
+							space.className = 'fx-rotator fx-rotator-space';
+							space.textContent = ' ';
+							group.appendChild(space);
+							continue;
+						}
+						const wrapper = document.createElement('span');
+						wrapper.className = 'fx-rotator';
+						wrapper.style.setProperty('--i', index);
+						const front = document.createElement('span');
+						front.className = 'fx-rotator-front';
+						front.textContent = ch;
+						const back = document.createElement('span');
+						back.className = 'fx-rotator-back';
+						back.textContent = ch;
+						wrapper.appendChild(front);
+						wrapper.appendChild(back);
+						group.appendChild(wrapper);
+						index += 1;
+					}
+					fragment.appendChild(group);
+					node.replaceWith(fragment);
+				});
+			});
+		};
+
+		document.addEventListener('DOMContentLoaded', () => {
+			wrapRotateText(document);
+		});
+
+		document.body.addEventListener('htmx:afterSwap', (event) => {
+			wrapRotateText(event.target);
 		});
 	</script>
 }

@@ -1,4 +1,4 @@
-module github.com/templui/goilerplate
+module github.com/kakarotDevs/mygoilerplate
 
 go 1.25
 
@@ -15,13 +15,10 @@ require (
 	github.com/jackc/pgx/v5 v5.7.6
 	github.com/jmoiron/sqlx v1.4.0
 	github.com/joho/godotenv v1.5.1
-	github.com/polarsource/polar-go v0.11.1
 	github.com/pressly/goose/v3 v3.26.0
 	github.com/resend/resend-go/v2 v2.27.1-0.20251019011045-efb2a5f3daa7
 	github.com/samber/slog-multi v1.5.0
 	github.com/samber/slog-sentry/v2 v2.9.3
-	github.com/standard-webhooks/standard-webhooks/libraries v0.0.0-20250711233419-a173a6c0125c
-	github.com/stripe/stripe-go/v81 v81.4.0
 	github.com/yuin/goldmark v1.7.13
 	go.abhg.dev/goldmark/frontmatter v0.2.0
 	golang.org/x/crypto v0.42.0
@@ -67,7 +64,7 @@ require (
 	github.com/samber/lo v1.51.0 // indirect
 	github.com/samber/slog-common v0.19.0 // indirect
 	github.com/sethvargo/go-retry v0.3.0 // indirect
-	github.com/spyzhov/ajson v0.8.0 // indirect
+	github.com/stretchr/testify v1.11.1 // indirect
 	github.com/templui/templui v0.101.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	golang.org/x/exp v0.0.0-20250819193227-8b4c13bb791b // indirect

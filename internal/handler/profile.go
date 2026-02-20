@@ -5,11 +5,11 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/templui/goilerplate/internal/ctxkeys"
-	"github.com/templui/goilerplate/internal/service"
-	"github.com/templui/goilerplate/internal/ui"
-	"github.com/templui/goilerplate/internal/ui/components/toast"
-	"github.com/templui/goilerplate/internal/ui/layouts"
+	"github.com/kakarotDevs/mygoilerplate/internal/ctxkeys"
+	"github.com/kakarotDevs/mygoilerplate/internal/service"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/toast"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/layouts"
 )
 
 type ProfileHandler struct {

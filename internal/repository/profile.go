@@ -7,7 +7,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
-	"github.com/templui/goilerplate/internal/model"
+	"github.com/kakarotDevs/mygoilerplate/internal/model"
 )
 
 type ProfileRepository interface {

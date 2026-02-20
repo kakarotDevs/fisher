@@ -5,10 +5,10 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/templui/goilerplate/internal/service"
-	"github.com/templui/goilerplate/internal/ui"
-	"github.com/templui/goilerplate/internal/ui/blocks"
-	"github.com/templui/goilerplate/internal/validation"
+	"github.com/kakarotDevs/mygoilerplate/internal/service"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/blocks"
+	"github.com/kakarotDevs/mygoilerplate/internal/validation"
 )
 
 type newsletterHandler struct {

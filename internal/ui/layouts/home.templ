@@ -1,10 +1,10 @@
 package layouts
 
-import "github.com/templui/goilerplate/internal/ui/blocks"
+import "github.com/kakarotDevs/mygoilerplate/internal/ui/blocks"
 
 templ Home(seo SEOProps) {
 	@Base(seo) {
-		@blocks.Navbar()
+		@blocks.HeaderTop()
 		{ children... }
 		@blocks.Footer()
 	}

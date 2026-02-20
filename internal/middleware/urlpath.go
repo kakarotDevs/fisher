@@ -3,7 +3,7 @@ package middleware
 import (
 	"net/http"
 
-	"github.com/templui/goilerplate/internal/ctxkeys"
+	"github.com/kakarotDevs/mygoilerplate/internal/ctxkeys"
 )
 
 // WithURLPath adds the current URL's path to the context

@@ -3,7 +3,7 @@
 package button
 
 import (
-	"github.com/templui/goilerplate/internal/utils"
+	"github.com/kakarotDevs/mygoilerplate/internal/utils"
 	"strings"
 )
 
@@ -64,20 +64,21 @@ templ Button(props ...Props) {
 			if p.Target != "" {
 				target={ p.Target }
 			}
-			class={
-				utils.TwMerge(
-					"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all",
-					"disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0",
-					"outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
-					"aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
-					"cursor-pointer",
-					p.variantClasses(),
-					p.sizeClasses(),
-					p.modifierClasses(),
-					p.Class,
-				),
-			}
+		class={
+			utils.TwMerge(
+				"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-all hover:scale-[1.02] active:scale-[0.99] btn-hover-shadow",
+				"disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0",
+				"outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
+				"aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+				"cursor-pointer",
+				p.variantClasses(),
+				p.sizeClasses(),
+				p.modifierClasses(),
+				p.Class,
+			),
+		}
 			{ p.Attributes... }
+			data-rotate-text="true"
 		>
 			{ children... }
 		</a>
@@ -86,19 +87,19 @@ templ Button(props ...Props) {
 			if p.ID != "" {
 				id={ p.ID }
 			}
-			class={
-				utils.TwMerge(
-					"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all",
-					"disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0",
-					"outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
-					"aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
-					"cursor-pointer",
-					p.variantClasses(),
-					p.sizeClasses(),
-					p.modifierClasses(),
-					p.Class,
-				),
-			}
+		class={
+			utils.TwMerge(
+				"inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-all hover:scale-[1.02] active:scale-[0.99] btn-hover-shadow",
+				"disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0",
+				"outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
+				"aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+				"cursor-pointer",
+				p.variantClasses(),
+				p.sizeClasses(),
+				p.modifierClasses(),
+				p.Class,
+			),
+		}
 			if p.Type != "" {
 				type={ string(p.Type) }
 			}
@@ -107,6 +108,7 @@ templ Button(props ...Props) {
 			}
 			disabled?={ p.Disabled }
 			{ p.Attributes... }
+			data-rotate-text="true"
 		>
 			{ children... }
 		</button>
@@ -133,13 +135,13 @@ func (b Props) variantClasses() string {
 func (b Props) sizeClasses() string {
 	switch b.Size {
 	case SizeSm:
-		return "h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5"
+		return "h-8 rounded-full gap-1.5 px-3 text-sm has-[>svg]:px-2.5"
 	case SizeLg:
-		return "h-10 rounded-md px-6 has-[>svg]:px-4"
+		return "h-10 rounded-full px-6 text-base has-[>svg]:px-4"
 	case SizeIcon:
 		return "size-9"
 	default: // SizeDefault
-		return "h-9 px-4 py-2 has-[>svg]:px-3"
+		return "h-9 rounded-full px-4 py-2 text-[15px] has-[>svg]:px-3"
 	}
 }
 

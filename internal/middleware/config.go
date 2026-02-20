@@ -3,8 +3,8 @@ package middleware
 import (
 	"net/http"
 
-	"github.com/templui/goilerplate/internal/config"
-	"github.com/templui/goilerplate/internal/ctxkeys"
+	"github.com/kakarotDevs/mygoilerplate/internal/config"
+	"github.com/kakarotDevs/mygoilerplate/internal/ctxkeys"
 )
 
 // Config middleware adds the sanitized app configuration to the request context.

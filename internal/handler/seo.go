@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/templui/goilerplate/internal/service"
+	"github.com/kakarotDevs/mygoilerplate/internal/service"
 )
 
 type SEOHandler struct {
@@ -13,9 +13,9 @@ type SEOHandler struct {
 }
 
 // NewSEOHandler creates a new SEO handler
-func NewSEOHandler(blogService *service.BlogService, docsService *service.DocsService, baseURL string) *SEOHandler {
+func NewSEOHandler(blogService *service.BlogService, shopService *service.ShopService, baseURL string) *SEOHandler {
 	return &SEOHandler{
-		sitemapService: service.NewSitemapService(blogService, docsService, baseURL),
+		sitemapService: service.NewSitemapService(blogService, shopService, baseURL),
 	}
 }
 
@@ -24,7 +24,7 @@ func (h *SEOHandler) Robots(w http.ResponseWriter, r *http.Request) {
 	// Try to serve from static directory
 	robotsPath := filepath.Join("static", "robots.txt")
 	content, err := os.ReadFile(robotsPath)
-	
+
 	if err != nil {
 		// Fallback to a simple default robots.txt
 		content = []byte(`User-agent: *

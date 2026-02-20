@@ -12,7 +12,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
-	cfg "github.com/templui/goilerplate/internal/config"
+	cfg "github.com/kakarotDevs/mygoilerplate/internal/config"
 )
 
 // Storage defines the interface for file storage operations

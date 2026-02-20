@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/templui/goilerplate/internal/model"
+	"github.com/kakarotDevs/mygoilerplate/internal/model"
 )
 
 // publicRoutes defines all static public routes that should be included in the sitemap
@@ -18,9 +18,6 @@ var publicRoutes = []struct {
 }{
 	{"/", "1.0", "daily"},
 	{"/blog", "0.8", "daily"},
-	{"/docs", "0.8", "weekly"},
-	{"/login", "0.3", "monthly"},
-	{"/register", "0.3", "monthly"},
 	// Add new public routes here, e.g.:
 	// {"/about", "0.7", "monthly"},
 	// {"/contact", "0.5", "monthly"},
@@ -28,18 +25,18 @@ var publicRoutes = []struct {
 
 type SitemapService struct {
 	blogService *BlogService
-	docsService *DocsService
+	shopService *ShopService
 	baseURL     string
 }
 
 // NewSitemapService creates a new sitemap service
-func NewSitemapService(blogService *BlogService, docsService *DocsService, baseURL string) *SitemapService {
+func NewSitemapService(blogService *BlogService, shopService *ShopService, baseURL string) *SitemapService {
 	// Ensure baseURL doesn't have trailing slash
 	baseURL = strings.TrimSuffix(baseURL, "/")
 
 	return &SitemapService{
 		blogService: blogService,
-		docsService: docsService,
+		shopService: shopService,
 		baseURL:     baseURL,
 	}
 }
@@ -65,10 +62,6 @@ func (s *SitemapService) GenerateSitemap() ([]byte, error) {
 	} else {
 		sitemap.URLs = append(sitemap.URLs, blogURLs...)
 	}
-
-	// Add documentation pages
-	docsURLs := s.getDocsURLs()
-	sitemap.URLs = append(sitemap.URLs, docsURLs...)
 
 	// Generate XML
 	output, err := xml.MarshalIndent(sitemap, "", "  ")
@@ -141,44 +134,4 @@ func (s *SitemapService) getBlogURLs() ([]model.SitemapURL, error) {
 	return urls, nil
 }
 
-// getDocsURLs returns all documentation page URLs
-func (s *SitemapService) getDocsURLs() []model.SitemapURL {
-	// Build docs tree if not already built
-	err := s.docsService.BuildDocsTree()
-	if err != nil {
-		// Log error but don't fail
-		slog.Warn("failed to build docs tree for sitemap", "error", err)
-		return []model.SitemapURL{}
-	}
-
-	pages := s.docsService.FlatDocsList()
-	urls := make([]model.SitemapURL, 0, len(pages))
-
-	today := time.Now().Format("2006-01-02")
-
-	for _, page := range pages {
-		// Skip pages without content (directory placeholders)
-		if page.HTMLContent == "" && len(page.Children) > 0 {
-			continue
-		}
-
-		// Determine priority based on path depth
-		depth := strings.Count(page.Slug, "/")
-		priority := "0.6"
-		if depth == 0 {
-			priority = "0.8" // Top-level docs
-		} else if depth == 1 {
-			priority = "0.7" // Second-level docs
-		}
-
-		urls = append(urls, model.SitemapURL{
-			Loc:        s.baseURL + "/docs/" + page.Slug,
-			LastMod:    today,
-			ChangeFreq: "weekly",
-			Priority:   priority,
-		})
-	}
-
-	return urls
-}
-
+// getShopURLs removed: shop pages are no longer included in the sitemap.

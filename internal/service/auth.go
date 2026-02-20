@@ -12,9 +12,9 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/templui/goilerplate/internal/model"
-	"github.com/templui/goilerplate/internal/repository"
-	"github.com/templui/goilerplate/internal/validation"
+	"github.com/kakarotDevs/mygoilerplate/internal/model"
+	"github.com/kakarotDevs/mygoilerplate/internal/repository"
+	"github.com/kakarotDevs/mygoilerplate/internal/validation"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -32,7 +32,6 @@ type AuthService struct {
 	userRepository           repository.UserRepository
 	profileRepository        repository.ProfileRepository
 	tokenRepository          repository.TokenRepository
-	subscriptionService      *SubscriptionService
 	emailService             *EmailService
 	jwtSecret                string
 	isProduction             bool
@@ -47,7 +46,6 @@ func NewAuthService(
 	userRepository repository.UserRepository,
 	profileRepository repository.ProfileRepository,
 	tokenRepository repository.TokenRepository,
-	subscriptionService *SubscriptionService,
 	emailService *EmailService,
 	jwtSecret string,
 	isProduction bool,
@@ -61,7 +59,6 @@ func NewAuthService(
 		userRepository:           userRepository,
 		profileRepository:        profileRepository,
 		tokenRepository:          tokenRepository,
-		subscriptionService:      subscriptionService,
 		emailService:             emailService,
 		isProduction:             isProduction,
 		jwtSecret:                jwtSecret,
@@ -391,12 +388,6 @@ func (s *AuthService) SendMagicLink(email string) error {
 			return fmt.Errorf("failed to create profile: %w", err)
 		}
 
-		// Create free subscription for new user
-		err = s.subscriptionService.CreateFreeSubscription(userID)
-		if err != nil {
-			slog.Warn("failed to create free subscription", "error", err, "user_id", userID)
-			// Don't fail user creation
-		}
 
 		slog.Info("new passwordless user created", "email", email, "user_id", userID)
 	}
@@ -631,12 +622,6 @@ func (s *AuthService) AuthenticateOAuth(email, provider string) (*model.User, er
 			return nil, fmt.Errorf("failed to create profile: %w", err)
 		}
 
-		// Create free subscription for new user
-		err = s.subscriptionService.CreateFreeSubscription(userID)
-		if err != nil {
-			slog.Warn("failed to create free subscription", "error", err, "user_id", userID)
-			// Don't fail user creation
-		}
 
 		slog.Info("new OAuth user created", "email", email, "user_id", userID, "provider", provider)
 		return user, nil

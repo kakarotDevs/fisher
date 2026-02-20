@@ -10,13 +10,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/templui/goilerplate/internal/config"
-	"github.com/templui/goilerplate/internal/ctxkeys"
-	"github.com/templui/goilerplate/internal/service"
-	"github.com/templui/goilerplate/internal/ui"
-	"github.com/templui/goilerplate/internal/ui/components/toast"
-	"github.com/templui/goilerplate/internal/ui/pages"
-	"github.com/templui/goilerplate/internal/validation"
+	"github.com/kakarotDevs/mygoilerplate/internal/config"
+	"github.com/kakarotDevs/mygoilerplate/internal/ctxkeys"
+	"github.com/kakarotDevs/mygoilerplate/internal/service"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/toast"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/pages"
+	"github.com/kakarotDevs/mygoilerplate/internal/validation"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/github"
 	"golang.org/x/oauth2/google"
@@ -25,16 +25,14 @@ import (
 type authHandler struct {
 	authService         *service.AuthService
 	userService         *service.UserService
-	subscriptionService *service.SubscriptionService
 	googleOAuthConfig   *oauth2.Config
 	githubOAuthConfig   *oauth2.Config
 }
 
-func NewAuthHandler(authService *service.AuthService, userService *service.UserService, subscriptionService *service.SubscriptionService, cfg *config.Config) *authHandler {
+func NewAuthHandler(authService *service.AuthService, userService *service.UserService, cfg *config.Config) *authHandler {
 	return &authHandler{
-		authService:         authService,
-		userService:         userService,
-		subscriptionService: subscriptionService,
+		authService: authService,
+		userService: userService,
 		googleOAuthConfig: &oauth2.Config{
 			ClientID:     cfg.GoogleClientID,
 			ClientSecret: cfg.GoogleClientSecret,
@@ -51,7 +49,6 @@ func NewAuthHandler(authService *service.AuthService, userService *service.UserS
 		},
 	}
 }
-
 func (h *authHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	h.authService.ClearJWTCookie(w)
 	http.Redirect(w, r, "/", http.StatusSeeOther)

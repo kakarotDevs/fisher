@@ -1,0 +1,80 @@
+[
+  {
+    "id": "door-aurora",
+    "slug": "aurora-solid-core",
+    "name": "Aurora Solid Core",
+    "description": "A modern, ultra-quiet solid-core door with a satin finish and premium seals.",
+    "price_cents": 49900,
+    "currency": "usd",
+    "image": "/assets/img/social-preview.png",
+    "category": "Interior Doors",
+    "tags": ["sound-dampening", "modern"],
+    "featured": true,
+    "stock": 18
+  },
+  {
+    "id": "door-lumen",
+    "slug": "lumen-glass-panel",
+    "name": "Lumen Glass Panel",
+    "description": "Brighten hallways with frosted glass panels and a slim aluminum frame.",
+    "price_cents": 57900,
+    "currency": "usd",
+    "image": "/assets/img/social-preview.png",
+    "category": "Interior Doors",
+    "tags": ["glass", "light"],
+    "featured": true,
+    "stock": 10
+  },
+  {
+    "id": "door-haven",
+    "slug": "haven-warm-oak",
+    "name": "Haven Warm Oak",
+    "description": "A handcrafted oak veneer with warm tones and subtle grain.",
+    "price_cents": 68900,
+    "currency": "usd",
+    "image": "/assets/img/social-preview.png",
+    "category": "Interior Doors",
+    "tags": ["oak", "handcrafted"],
+    "featured": false,
+    "stock": 6
+  },
+  {
+    "id": "door-ember",
+    "slug": "ember-weatherproof",
+    "name": "Ember Weatherproof",
+    "description": "Weather-sealed exterior entry door with reinforced core and matte hardware.",
+    "price_cents": 89900,
+    "currency": "usd",
+    "image": "/assets/img/social-preview.png",
+    "category": "Exterior Doors",
+    "tags": ["weatherproof", "entry"],
+    "featured": true,
+    "stock": 4
+  },
+  {
+    "id": "door-summit",
+    "slug": "summit-steel",
+    "name": "Summit Steel",
+    "description": "A commercial-grade steel door designed for high-traffic entries.",
+    "price_cents": 102500,
+    "currency": "usd",
+    "image": "/assets/img/social-preview.png",
+    "category": "Exterior Doors",
+    "tags": ["steel", "commercial"],
+    "featured": false,
+    "stock": 2
+  },
+  {
+    "id": "hardware-slate",
+    "slug": "slate-hardware-set",
+    "name": "Slate Hardware Set",
+    "description": "Matte black lever set with matching hinges and soft-close latch.",
+    "price_cents": 12900,
+    "currency": "usd",
+    "image": "/assets/img/social-preview.png",
+    "category": "Hardware",
+    "tags": ["hardware", "matte"],
+    "featured": false,
+    "stock": 25
+  }
+]

@@ -7,9 +7,9 @@ import (
 	"sort"
 	"strings"
 	"time"
-	
-	"github.com/templui/goilerplate/internal/markdown"
-	"github.com/templui/goilerplate/internal/model"
+
+	"github.com/kakarotDevs/mygoilerplate/internal/markdown"
+	"github.com/kakarotDevs/mygoilerplate/internal/model"
 )
 
 type BlogService struct {

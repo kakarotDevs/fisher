@@ -2,11 +2,11 @@ package pages
 
 import (
 	"fmt"
-	"github.com/templui/goilerplate/internal/model"
-	"github.com/templui/goilerplate/internal/ui/components/badge"
-	"github.com/templui/goilerplate/internal/ui/components/button"
-	"github.com/templui/goilerplate/internal/ui/components/card"
-	"github.com/templui/goilerplate/internal/ui/layouts"
+	"github.com/kakarotDevs/mygoilerplate/internal/model"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/badge"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/button"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/card"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/layouts"
 )
 
 templ Dashboard(goals []*model.Goal) {
@@ -41,7 +41,7 @@ templ Dashboard(goals []*model.Goal) {
 					}
 					@card.Content() {
 						<div class="text-2xl font-bold">{ fmt.Sprintf("%d", totalGoals) }</div>
-						<p class="text-xs text-muted-foreground mt-1">All goals</p>
+						<p class="text-xs text-muted-foreground mt-1">Completed Order</p>
 					}
 				}
 				<!-- Active Goals -->

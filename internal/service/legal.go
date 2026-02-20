@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/templui/goilerplate/internal/markdown"
+	"github.com/kakarotDevs/mygoilerplate/internal/markdown"
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
 )
@@ -94,7 +94,7 @@ func (s *LegalService) loadPage(slug string) (*LegalPage, error) {
 		// Try to parse various date formats
 		lastUpdated = s.parseDate(dateValue)
 	}
-	
+
 	// Fallback to file modification time if not in frontmatter
 	if lastUpdated == "" {
 		lastUpdated = info.ModTime().Format("January 2, 2006")
@@ -126,7 +126,7 @@ func (s *LegalService) Page(slug string) (*LegalPage, error) {
 // parseDate tries to parse various date formats and returns formatted date
 func (s *LegalService) parseDate(value interface{}) string {
 	var dateStr string
-	
+
 	switch v := value.(type) {
 	case string:
 		dateStr = v

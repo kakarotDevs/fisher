@@ -1,0 +1,290 @@
+package pages
+
+import (
+	"fmt"
+
+	"github.com/kakarotDevs/mygoilerplate/internal/ctxkeys"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/accordion"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/aspectratio"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/button"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/card"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/carousel"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/icon"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/layouts"
+)
+
+templ Home() {
+	{{ cfg := ctxkeys.Config(ctx) }}
+	@layouts.Home(layouts.SEOProps{
+		Title:       fmt.Sprintf("%s | Electrical, Air & Solar", cfg.AppName),
+		Description: "Electrical, air, and solar solutions across Moreton Bay and nearby areas.",
+		Path:        ctxkeys.URLPath(ctx),
+	}) {
+		<div class="min-h-screen">
+			@HomeHero()
+			@HomeHighlights()
+			@HomeFeatured()
+			@HomeFAQ()
+			@HomeCTA()
+		</div>
+	}
+}
+
+templ HomeHero() {
+	{{ cfg := ctxkeys.Config(ctx) }}
+	<section id="hero" class="relative overflow-hidden py-24">
+		<div class="container mx-auto px-4">
+			<div class="mx-auto max-w-5xl text-center">
+				<h1 class="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+					<div class="mx-auto mb-6 h-28 w-full sm:h-32 lg:h-36 rounded-2xl bg-muted/30 flex items-center justify-center">
+						<span class="text-sm font-medium text-muted-foreground">Banner image placeholder</span>
+					</div>
+					<span class="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">Fisher Electrical, Air, and Solar</span>
+				</h1>
+				<p class="mx-auto mt-6 max-w-2xl text-xl text-muted-foreground">
+					Based in Moreton Bay, we keep homes and businesses powered, comfortable, and energy-smart across the region and nearby areas by request.
+				</p>
+				<div class="mt-10 flex flex-col sm:flex-row w-full sm:w-auto items-center justify-center gap-3 px-4 sm:px-0">
+					@button.Button(button.Props{
+						Href:  "mailto:" + cfg.SupportEmail,
+						Size:  button.SizeLg,
+						Class: "w-full sm:w-auto",
+						Attributes: templ.Attributes{
+							"data-rotate-text": "true",
+						},
+					}) {
+						Request an Estimate →
+					}
+					@button.Button(button.Props{
+						Href:    "/#services",
+						Variant: button.VariantOutline,
+						Size:    button.SizeLg,
+						Class:   "w-full sm:w-auto",
+					}) {
+						View Services
+					}
+				</div>
+			</div>
+		</div>
+	</section>
+}
+
+templ HomeHighlights() {
+	<section id="services" class="py-24">
+		<div class="container mx-auto px-4">
+			<div class="mx-auto max-w-3xl text-center mb-16">
+				<h2 class="text-4xl font-bold">Full-service electrical, air, and solar</h2>
+				<p class="mt-4 text-lg text-muted-foreground">
+					Responsive crews, clean installs, and clear communication from start to finish.
+				</p>
+			</div>
+			<div class="mx-auto max-w-6xl grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+				@HomeHighlightCard("Bolt", "Electrical Upgrades", "Panel work, lighting, troubleshooting, and code corrections.")
+				@HomeHighlightCard("Wind", "Air & HVAC", "Tune-ups, replacements, and airflow comfort solutions.")
+				@HomeHighlightCard("Sun", "Solar Installations", "Design, install, and monitor clean energy systems.")
+				@HomeHighlightCard("PlugZap", "EV Charging", "Home and fleet charging options with load balancing.")
+				@HomeHighlightCard("BatteryCharging", "Backup Power", "Battery storage and generator-ready transfers.")
+				@HomeHighlightCard("Building", "New Construction", "Rough-in to final for residential and commercial builds.")
+			</div>
+		</div>
+	</section>
+}
+
+templ HomeHighlightCard(iconName string, title string, description string) {
+	<div class="group relative">
+		<div class="flex flex-col gap-4 items-center sm:items-start">
+			<div class="inline-flex size-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
+				switch iconName {
+					case "Bolt":
+						@icon.Bolt(icon.Props{Size: 24})
+					case "Wind":
+						@icon.Wind(icon.Props{Size: 24})
+					case "Sun":
+						@icon.Sun(icon.Props{Size: 24})
+					case "PlugZap":
+						@icon.PlugZap(icon.Props{Size: 24})
+					case "BatteryCharging":
+						@icon.BatteryCharging(icon.Props{Size: 24})
+					case "Building":
+						@icon.Building(icon.Props{Size: 24})
+					default:
+						@icon.Star(icon.Props{Size: 24})
+				}
+			</div>
+			<div class="text-center sm:text-left">
+				<h3 class="text-lg font-semibold">{ title }</h3>
+				<p class="mt-2 text-sm text-muted-foreground">{ description }</p>
+			</div>
+		</div>
+	</div>
+}
+
+templ HomeFeatured() {
+	{{
+		projects := []struct {
+			Title    string
+			Subtitle string
+			Image    string
+			Alt      string
+		}{
+			{
+				Title:    "Commercial Lighting Refresh",
+				Subtitle: "Lobby, warehouse, and exterior upgrades.",
+				Image:    "/assets/img/projects/project-01.svg",
+				Alt:      "Placeholder project image 01",
+			},
+			{
+				Title:    "Home HVAC Retrofit",
+				Subtitle: "High-efficiency system replacement.",
+				Image:    "/assets/img/projects/project-02.svg",
+				Alt:      "Placeholder project image 02",
+			},
+			{
+				Title:    "Solar + Battery Package",
+				Subtitle: "Rooftop array with storage.",
+				Image:    "/assets/img/projects/project-03.svg",
+				Alt:      "Placeholder project image 03",
+			},
+			{
+				Title:    "EV Charging Bay",
+				Subtitle: "Multi-stall charging for fleets.",
+				Image:    "/assets/img/projects/project-04.svg",
+				Alt:      "Placeholder project image 04",
+			},
+			{
+				Title:    "New Build Electrical",
+				Subtitle: "Rough-in to final inspections.",
+				Image:    "/assets/img/projects/project-05.svg",
+				Alt:      "Placeholder project image 05",
+			},
+		}
+		itemsPerSlide := 3
+		var slides [][]struct {
+			Title    string
+			Subtitle string
+			Image    string
+			Alt      string
+		}
+		gridClass := func(count int) string {
+			switch count {
+			case 1:
+				return "grid-cols-1 max-w-2xl mx-auto"
+			case 2:
+				return "grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto"
+			default:
+				return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+			}
+		}
+		for i := 0; i < len(projects); i += itemsPerSlide {
+			end := i + itemsPerSlide
+			if end > len(projects) {
+				end = len(projects)
+			}
+			slides = append(slides, projects[i:end])
+		}
+	}}
+	<section id="projects" class="py-24">
+		<div class="container mx-auto px-4">
+			<div class="mx-auto max-w-3xl text-center mb-16">
+				<h2 class="text-4xl font-bold">Project gallery</h2>
+				<p class="mt-4 text-lg text-muted-foreground">Swap these placeholders with finished project shots as they come in.</p>
+			</div>
+			<div class="mx-auto max-w-6xl">
+				if len(slides) > 1 {
+					@carousel.Carousel(carousel.Props{Class: "rounded-2xl border bg-card/50", Autoplay: true, Interval: 6000, Loop: true}) {
+						@carousel.Content(carousel.ContentProps{Class: "gap-6 px-6 py-6"}) {
+							for _, slide := range slides {
+								@carousel.Item(carousel.ItemProps{Class: "basis-full"}) {
+									<div class={ "grid gap-6 " + gridClass(len(slide)) }>
+										for _, project := range slide {
+											@HomeProjectCard(project.Title, project.Subtitle, project.Image, project.Alt)
+										}
+									</div>
+								}
+							}
+						}
+						@carousel.Previous(carousel.PreviousProps{Class: "left-4"})
+						@carousel.Next(carousel.NextProps{Class: "right-4"})
+						@carousel.Indicators(carousel.IndicatorsProps{Count: len(slides)})
+					}
+				} else {
+					<div class={ "grid gap-6 " + gridClass(len(projects)) }>
+						for _, project := range projects {
+							@HomeProjectCard(project.Title, project.Subtitle, project.Image, project.Alt)
+						}
+					</div>
+				}
+			</div>
+			<div class="mt-10 flex justify-center">
+				@button.Button(button.Props{Href: "mailto:" + ctxkeys.Config(ctx).SupportEmail, Variant: button.VariantOutline}) {
+					Schedule a Site Visit
+				}
+			</div>
+		</div>
+	</section>
+}
+
+templ HomeProjectCard(title string, subtitle string, image string, alt string) {
+	@card.Card(card.Props{Class: "group overflow-hidden h-full"}) {
+		@aspectratio.AspectRatio(aspectratio.Props{Ratio: aspectratio.RatioWide, Class: "bg-muted"}) {
+			<img src={ image } alt={ alt } class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+		}
+		@card.Content(card.ContentProps{Class: "space-y-1"}) {
+			<div class="text-sm font-semibold">{ title }</div>
+			<p class="text-sm text-muted-foreground">{ subtitle }</p>
+		}
+	}
+}
+
+templ HomeFAQ() {
+	<section id="faq" class="py-24">
+		<div class="container mx-auto px-4">
+			<div class="mx-auto max-w-3xl text-center mb-16">
+				<h2 class="text-4xl font-bold">Questions, answered</h2>
+				<p class="mt-4 text-lg text-muted-foreground">What to expect when you work with our team.</p>
+			</div>
+			<div class="mx-auto max-w-3xl">
+			@accordion.Accordion() {
+				@accordion.Item(accordion.ItemProps{ID: "delivery"}) {
+					@accordion.Trigger() { Do you handle permits and inspections? }
+					@accordion.Content() { We coordinate permits and inspections when they are required for your project. }
+				}
+				@accordion.Item(accordion.ItemProps{ID: "installation"}) {
+					@accordion.Trigger() { What areas do you service? }
+					@accordion.Content() { We primarily service the Moreton Bay region and can travel to nearby areas on request. Ask for an exact service area with your estimate. }
+				}
+				@accordion.Item(accordion.ItemProps{ID: "returns"}) {
+					@accordion.Trigger() { Can you share licensing and insurance info? }
+					@accordion.Content() { Absolutely. We provide licensing and insurance details with every proposal. }
+				}
+			}
+			</div>
+		</div>
+	</section>
+}
+
+templ HomeCTA() {
+	{{ cfg := ctxkeys.Config(ctx) }}
+	<section id="contact" class="py-24">
+		<div class="container mx-auto px-4">
+			<div class="mx-auto max-w-4xl rounded-2xl border bg-muted/20 p-10 text-center">
+				<h2 class="text-3xl font-bold">Ready to plan your next upgrade?</h2>
+				<p class="mt-4 text-lg text-muted-foreground">Tell us about your project and we will map the best path forward.</p>
+				<div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+					@button.Button(button.Props{
+						Href: "mailto:" + cfg.SupportEmail,
+						Size: button.SizeLg,
+						Attributes: templ.Attributes{
+							"data-rotate-text": "true",
+						},
+					}) {
+						Request an Estimate
+					}
+					@button.Button(button.Props{Href: "/#services", Variant: button.VariantOutline, Size: button.SizeLg}) {
+						Review Services
+					}
+				</div>
+			</div>
+		</div>
+	</section>
+}

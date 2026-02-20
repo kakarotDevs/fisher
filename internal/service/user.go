@@ -4,17 +4,15 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"time"
 
-	"github.com/templui/goilerplate/internal/model"
-	"github.com/templui/goilerplate/internal/repository"
-	"github.com/templui/goilerplate/internal/validation"
+	"github.com/kakarotDevs/mygoilerplate/internal/model"
+	"github.com/kakarotDevs/mygoilerplate/internal/repository"
+	"github.com/kakarotDevs/mygoilerplate/internal/validation"
 	"golang.org/x/crypto/bcrypt"
 )
 
 var (
 	ErrInvalidCurrentPassword = errors.New("current password is incorrect")
-	ErrActiveSubscription     = errors.New("cannot delete account with active subscription")
 )
 
 type UserService struct {
@@ -22,7 +20,6 @@ type UserService struct {
 	profileRepository   repository.ProfileRepository
 	fileService         *FileService
 	emailService        *EmailService
-	subscriptionService *SubscriptionService
 }
 
 func NewUserService(
@@ -30,14 +27,12 @@ func NewUserService(
 	profileRepository repository.ProfileRepository,
 	fileService *FileService,
 	emailService *EmailService,
-	subscriptionService *SubscriptionService,
 ) *UserService {
 	return &UserService{
 		userRepository:      userRepository,
 		profileRepository:   profileRepository,
 		fileService:         fileService,
 		emailService:        emailService,
-		subscriptionService: subscriptionService,
 	}
 }
 
@@ -94,19 +89,6 @@ func (s *UserService) UpdatePassword(userID, currentPassword, newPassword string
 }
 
 func (s *UserService) DeleteAccount(userID string) error {
-	// Check if user has an active paid subscription or current period is still running
-	subscription, err := s.subscriptionService.Subscription(userID)
-	if err != nil {
-		return fmt.Errorf("failed to check subscription: %w", err)
-	}
-
-	// Block deletion if user has paid plan (not free) AND (subscription is active OR period hasn't ended yet)
-	if subscription.PlanID != model.SubscriptionPlanFree &&
-		(subscription.Status == model.SubscriptionStatusActive ||
-			(subscription.CurrentPeriodEnd != nil && subscription.CurrentPeriodEnd.After(time.Now()))) {
-		return ErrActiveSubscription
-	}
-
 	user, err := s.userRepository.ByID(userID)
 	if err != nil {
 		return fmt.Errorf("failed to get user: %w", err)
@@ -139,7 +121,6 @@ func (s *UserService) DeleteAccount(userID string) error {
 	// - profiles (ON DELETE CASCADE)
 	// - tokens (ON DELETE CASCADE)
 	// - files (ON DELETE CASCADE) - DB records only, physical files already deleted above
-	// - subscriptions (ON DELETE CASCADE)
 	err = s.userRepository.Delete(userID)
 	if err != nil {
 		return fmt.Errorf("failed to delete user: %w", err)

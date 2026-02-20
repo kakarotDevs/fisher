@@ -8,9 +8,9 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/templui/goilerplate/internal/model"
-	"github.com/templui/goilerplate/internal/repository"
-	"github.com/templui/goilerplate/internal/storage"
+	"github.com/kakarotDevs/mygoilerplate/internal/model"
+	"github.com/kakarotDevs/mygoilerplate/internal/repository"
+	"github.com/kakarotDevs/mygoilerplate/internal/storage"
 )
 
 type FileService struct {

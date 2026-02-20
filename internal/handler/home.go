@@ -3,8 +3,8 @@ package handler
 import (
 	"net/http"
 
-	"github.com/templui/goilerplate/internal/ui"
-	"github.com/templui/goilerplate/internal/ui/pages"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/pages"
 )
 
 type HomeHandler struct{}

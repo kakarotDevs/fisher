@@ -1,0 +1,221 @@
+package blocks
+
+import (
+	"github.com/kakarotDevs/mygoilerplate/internal/ctxkeys"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/button"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/csrf"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/dropdown"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/icon"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/sheet"
+)
+
+templ HeaderTop() {
+	{{ cfg := ctxkeys.Config(ctx) }}
+	<nav class="fixed top-0 left-0 right-0 z-50 bg-background border-b">
+		<div class="container mx-auto px-4 py-4 flex flex-wrap items-center gap-4">
+			<!-- Left: Logo -->
+			<div class="flex items-center order-1 md:order-1">
+				<a href="/" aria-label="Home" class="flex items-center">
+					<img
+						src="/assets/img/fisherblue-light.svg"
+						alt="Fisher Electrical, Air, and Solar"
+						class="h-12 w-auto dark:hidden"
+					/>
+					<img
+						src="/assets/img/fisherblue.svg"
+						alt="Fisher Electrical, Air, and Solar"
+						class="h-12 w-auto hidden dark:block"
+					/>
+				</a>
+			</div>
+			<!-- Right: Desktop Actions and Mobile Menu -->
+			<div class="flex gap-2 items-center ml-auto order-2 md:order-3">
+				{{ user := ctxkeys.User(ctx) }}
+				{{ profile := ctxkeys.Profile(ctx) }}
+				if user != nil {
+					<!-- Logged in: Show Dashboard + User Info -->
+					<div class="hidden md:flex gap-2 items-center">
+						@button.Button(button.Props{
+							Href:    "mailto:" + cfg.SupportEmail,
+							Variant: button.VariantOutline,
+							Size:    button.SizeSm,
+						}) {
+							Get a Quote
+						}
+						@dropdown.Dropdown() {
+							@dropdown.Trigger() {
+								@button.Button(button.Props{
+									Variant: button.VariantOutline,
+									Size:    button.SizeSm,
+								}) {
+									@icon.User(icon.Props{Size: 16, Class: "mr-2"})
+									Account
+								}
+							}
+							@dropdown.Content(dropdown.ContentProps{Class: "w-48"}) {
+								@dropdown.Label() {
+									if profile != nil {
+										{ profile.Name }
+									} else {
+										{ user.Email }
+									}
+								}
+								@dropdown.Separator()
+								@dropdown.Item(dropdown.ItemProps{Href: "/app/orders"}) {
+									@icon.CreditCard(icon.Props{Size: 16, Class: "mr-2"})
+									Orders
+								}
+								@dropdown.Item(dropdown.ItemProps{Href: "/app/settings"}) {
+									@icon.Settings(icon.Props{Size: 16, Class: "mr-2"})
+									Settings
+								}
+								@dropdown.Separator()
+								<form action="/auth/logout" method="POST" class="contents">
+									@csrf.Token()
+									@dropdown.Item(dropdown.ItemProps{
+										Attributes: templ.Attributes{"type": "submit"},
+									}) {
+										@icon.LogOut(icon.Props{Size: 16, Class: "mr-2"})
+										Log out
+									}
+								</form>
+							}
+						}
+						@ThemeSwitcher()
+					</div>
+					<!-- Mobile: Dashboard Button -->
+					@button.Button(button.Props{
+						Href:  "mailto:" + cfg.SupportEmail,
+						Size:  button.SizeSm,
+						Class: "md:hidden",
+					}) {
+						Get a Quote
+					}
+				} else {
+					<!-- Not logged in: Show Get Quote -->
+					<div class="hidden md:flex gap-2 items-center">
+						@button.Button(button.Props{
+							Href: "mailto:" + cfg.SupportEmail,
+							Size: button.SizeSm,
+						}) {
+							Get a Quote
+						}
+						@ThemeSwitcher()
+					</div>
+					<!-- Mobile: Get Started + Menu -->
+					@button.Button(button.Props{
+						Href:  "mailto:" + cfg.SupportEmail,
+						Size:  button.SizeSm,
+						Class: "md:hidden",
+					}) {
+						Get a Quote
+					}
+				}
+				<!-- Mobile Menu Sheet -->
+				@sheet.Sheet(sheet.Props{
+					ID:   "mobile-nav",
+					Side: sheet.SideRight,
+				}) {
+					@sheet.Trigger(sheet.TriggerProps{
+						Class: "md:hidden",
+					}) {
+						@button.Button(button.Props{
+							Variant: button.VariantGhost,
+							Size:    button.SizeSm,
+							Class:   "px-2",
+						}) {
+							@icon.Menu(icon.Props{Size: 20})
+						}
+					}
+					@sheet.Content(sheet.ContentProps{
+						Side: sheet.SideRight,
+					}) {
+						@MobileHeaderTop()
+					}
+				}
+			</div>
+		</div>
+	</nav>
+}
+
+templ MobileHeaderTop() {
+	<div class="flex flex-col h-full">
+		<!-- Navigation Links -->
+		<div class="flex-1 overflow-y-auto">
+			<div class="p-6 space-y-1">
+				@sheet.Close(sheet.CloseProps{
+					Class: "flex items-center px-3 py-2 rounded-md hover:bg-accent text-foreground w-full text-left",
+				}) {
+					<a href="/#services" class="w-full">Services</a>
+				}
+				@sheet.Close(sheet.CloseProps{
+					Class: "flex items-center px-3 py-2 rounded-md hover:bg-accent text-foreground w-full text-left",
+				}) {
+					<a href="/#projects" class="w-full">Projects</a>
+				}
+				@sheet.Close(sheet.CloseProps{
+					Class: "flex items-center px-3 py-2 rounded-md hover:bg-accent text-foreground w-full text-left",
+				}) {
+					<a href="/#faq" class="w-full">FAQ</a>
+				}
+				<a href="/#contact" class="flex items-center px-3 py-2 rounded-md hover:bg-accent text-foreground">
+					Contact
+				</a>
+				<a href="/blog" class="flex items-center px-3 py-2 rounded-md hover:bg-accent text-foreground">
+					Blog
+				</a>
+			</div>
+			<!-- Actions -->
+			<div class="p-6 space-y-3 border-t">
+				{{ user := ctxkeys.User(ctx) }}
+				if user != nil {
+					@button.Button(button.Props{
+						Href:      "mailto:" + ctxkeys.Config(ctx).SupportEmail,
+						FullWidth: true,
+					}) {
+						Get a Quote
+					}
+					@button.Button(button.Props{
+						Href:      "/app/orders",
+						FullWidth: true,
+					}) {
+						@icon.CreditCard(icon.Props{Size: 16})
+						Orders
+					}
+					@button.Button(button.Props{
+						Href:      "/app/settings",
+						Variant:   button.VariantOutline,
+						FullWidth: true,
+					}) {
+						@icon.Settings(icon.Props{Size: 16})
+						Settings
+					}
+					<form action="/auth/logout" method="POST">
+						@csrf.Token()
+						@button.Button(button.Props{
+							Type:      "submit",
+							Variant:   button.VariantOutline,
+							FullWidth: true,
+						}) {
+							Logout
+						}
+					</form>
+				} else {
+					@button.Button(button.Props{
+						Href:      "mailto:" + ctxkeys.Config(ctx).SupportEmail,
+						FullWidth: true,
+					}) {
+						Get a Quote
+					}
+				}
+			</div>
+		</div>
+		<!-- Footer with Theme Switcher -->
+		<div class="p-6 border-t">
+			<div class="flex items-center justify-between">
+				<span class="text-sm text-muted-foreground">Theme</span>
+				@ThemeSwitcher()
+			</div>
+		</div>
+	</div>
+}

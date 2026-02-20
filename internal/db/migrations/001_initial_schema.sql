@@ -79,27 +79,55 @@ CREATE INDEX IF NOT EXISTS idx_files_owner ON files(owner_type, owner_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_files_owner_type ON files(owner_type, owner_id, type) WHERE type IN ('avatar');
 
 -- ============================================================================
--- SUBSCRIPTIONS TABLE
--- Subscription plans and billing information
+-- ORDERS TABLE
+-- Customer orders and checkout details
 -- ============================================================================
-CREATE TABLE IF NOT EXISTS subscriptions (
+CREATE TABLE IF NOT EXISTS orders (
     id TEXT PRIMARY KEY,
-    user_id TEXT UNIQUE NOT NULL,
-    plan_id TEXT NOT NULL DEFAULT 'free',
-    status TEXT NOT NULL DEFAULT 'active',
-    provider_customer_id TEXT,
-    provider_subscription_id TEXT,
-    current_period_end TIMESTAMP,
-    amount INTEGER,
-    currency TEXT,
-    interval TEXT,
+    user_id TEXT NULL,
+    email TEXT NOT NULL,
+    customer_name TEXT NOT NULL,
+    address_line1 TEXT NOT NULL,
+    address_line2 TEXT,
+    city TEXT NOT NULL,
+    state TEXT NOT NULL,
+    postal_code TEXT NOT NULL,
+    country TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    subtotal INTEGER NOT NULL,
+    tax INTEGER NOT NULL DEFAULT 0,
+    shipping INTEGER NOT NULL DEFAULT 0,
+    total INTEGER NOT NULL,
+    currency TEXT NOT NULL DEFAULT 'usd',
+    paid_at TIMESTAMP NULL,
+    fulfilled_at TIMESTAMP NULL,
+    tracking_number TEXT NULL,
+    carrier TEXT NULL,
+    notes TEXT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_subscriptions_user_id ON subscriptions(user_id);
-CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status);
+CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders(user_id);
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+
+-- ============================================================================
+-- ORDER ITEMS TABLE
+-- Line items associated with an order
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS order_items (
+    id TEXT PRIMARY KEY,
+    order_id TEXT NOT NULL,
+    product_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    quantity INTEGER NOT NULL,
+    unit_price INTEGER NOT NULL,
+    line_total INTEGER NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items(order_id);
 
 -- ============================================================================
 -- GOALS TABLE
@@ -153,9 +181,12 @@ DROP INDEX IF EXISTS idx_goals_status;
 DROP INDEX IF EXISTS idx_goals_user_id;
 DROP TABLE IF EXISTS goals;
 
-DROP INDEX IF EXISTS idx_subscriptions_status;
-DROP INDEX IF EXISTS idx_subscriptions_user_id;
-DROP TABLE IF EXISTS subscriptions;
+DROP INDEX IF EXISTS idx_order_items_order_id;
+DROP TABLE IF EXISTS order_items;
+
+DROP INDEX IF EXISTS idx_orders_status;
+DROP INDEX IF EXISTS idx_orders_user_id;
+DROP TABLE IF EXISTS orders;
 
 DROP INDEX IF EXISTS idx_files_owner_type;
 DROP INDEX IF EXISTS idx_files_owner;

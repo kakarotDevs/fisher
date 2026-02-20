@@ -6,13 +6,13 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/templui/goilerplate/internal/ctxkeys"
-	"github.com/templui/goilerplate/internal/service"
-	"github.com/templui/goilerplate/internal/ui"
-	"github.com/templui/goilerplate/internal/ui/components/toast"
-	"github.com/templui/goilerplate/internal/ui/layouts"
-	"github.com/templui/goilerplate/internal/ui/pages"
-	"github.com/templui/goilerplate/internal/validation"
+	"github.com/kakarotDevs/mygoilerplate/internal/ctxkeys"
+	"github.com/kakarotDevs/mygoilerplate/internal/service"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/toast"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/layouts"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/pages"
+	"github.com/kakarotDevs/mygoilerplate/internal/validation"
 )
 
 type AccountHandler struct {
@@ -308,18 +308,6 @@ func (h *AccountHandler) DeleteAccount(w http.ResponseWriter, r *http.Request) {
 
 	err := h.userService.DeleteAccount(user.ID)
 	if err != nil {
-		// Handle active subscription error with specific message
-		if errors.Is(err, service.ErrActiveSubscription) {
-			slog.Warn("account deletion failed: active subscription", "error", err, "user_id", user.ID)
-			ui.RenderOOB(w, r, toast.Toast(toast.Props{
-				Title:       "Active Subscription",
-				Description: "Please cancel your subscription before deleting your account. Visit billing to manage your subscription.",
-				Variant:     toast.VariantError,
-				Icon:        true,
-				Dismissible: true,
-			}), "beforeend:#toast-container")
-			return
-		}
 
 		// Unexpected error - log as error for Sentry
 		slog.Error("account deletion failed", "error", err, "user_id", user.ID)

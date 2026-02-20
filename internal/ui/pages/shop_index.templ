@@ -1,0 +1,102 @@
+package pages
+
+import (
+	"fmt"
+
+	"github.com/kakarotDevs/mygoilerplate/internal/ctxkeys"
+	"github.com/kakarotDevs/mygoilerplate/internal/model"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/blocks"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/badge"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/button"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/card"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/csrf"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/layouts"
+)
+
+templ ShopIndex(products []*model.Product, categories []string) {
+	{{ cfg := ctxkeys.Config(ctx) }}
+	@layouts.Base(layouts.SEOProps{
+		Title:       fmt.Sprintf("%s Shop", cfg.AppName),
+		Description: "Browse our latest collection of handcrafted doors and hardware.",
+		Path:        ctxkeys.URLPath(ctx),
+	}) {
+		@blocks.Navbar()
+		<section class="relative overflow-hidden">
+			<div class="absolute inset-0 bg-gradient-to-b from-muted/40 via-background to-background"></div>
+			<div class="absolute -top-24 right-0 h-64 w-64 rounded-full bg-primary/10 blur-3xl"></div>
+			<div class="container relative mx-auto px-4 py-16">
+				<div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+					<div class="max-w-2xl">
+						<div class="inline-flex items-center gap-2 rounded-full border px-4 py-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+							Crafted collection
+						</div>
+						<h1 class="mt-4 text-4xl font-bold md:text-5xl">Shop the collection</h1>
+						<p class="mt-3 text-lg text-muted-foreground">Premium doors, curated hardware, and custom finishes ready to ship.</p>
+					</div>
+					<div class="flex items-center gap-3">
+						@button.Button(button.Props{Href: "/cart", Variant: button.VariantOutline}) {
+							View Cart
+						}
+						@button.Button(button.Props{Href: "/checkout"}) {
+							Checkout
+						}
+					</div>
+				</div>
+				if len(categories) > 0 {
+					<div class="mt-6 flex flex-wrap gap-2">
+						for _, category := range categories {
+							@badge.Badge(badge.Props{Variant: badge.VariantSecondary}) {
+								{ category }
+							}
+						}
+					</div>
+				}
+				<div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+					for _, product := range products {
+						@card.Card(card.Props{Class: "group flex h-full flex-col overflow-hidden border border-border/60 bg-background/80 backdrop-blur"}) {
+							@card.Header() {
+								<div class="relative overflow-hidden rounded-md">
+									<img src={ product.Image } alt={ product.Name } class="h-52 w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+									if product.Featured {
+										<span class="absolute left-3 top-3 rounded-full bg-background/90 px-3 py-1 text-xs font-semibold">Featured</span>
+									}
+								</div>
+								<div class="mt-4 flex items-center justify-between">
+									@card.Title(card.TitleProps{Class: "text-xl"}) { { product.Name } }
+									<span class="text-base font-semibold">{ formatMoney(product.PriceCents, product.Currency) }</span>
+								</div>
+								@card.Description() { { product.Description } }
+							}
+							@card.Content() {
+								<div class="flex items-center justify-between text-sm">
+									<span class="text-muted-foreground">{ product.Category }</span>
+									if product.Stock > 0 {
+										<span class="text-emerald-600 dark:text-emerald-400">In stock</span>
+									} else {
+										<span class="text-rose-600 dark:text-rose-400">Backorder</span>
+									}
+								</div>
+							}
+							@card.Footer() {
+								<div class="flex w-full flex-col gap-2">
+									@button.Button(button.Props{Href: fmt.Sprintf("/shop/%s", product.Slug), Variant: button.VariantOutline, Class: "w-full"}) {
+										View Details
+									}
+									<form action="/cart/items" method="POST" class="w-full">
+										@csrf.Token()
+										<input type="hidden" name="product_id" value={ product.ID } />
+										<input type="hidden" name="quantity" value="1" />
+										@button.Button(button.Props{Type: "submit", Class: "w-full"}) {
+											Add to Cart
+										}
+									</form>
+								</div>
+							}
+						}
+					}
+				</div>
+			</div>
+		</section>
+		@blocks.Footer()
+	}
+}

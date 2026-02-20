@@ -4,28 +4,27 @@ import (
 	"fmt"
 
 	"github.com/jmoiron/sqlx"
-	"github.com/templui/goilerplate/internal/config"
-	"github.com/templui/goilerplate/internal/db"
-	"github.com/templui/goilerplate/internal/repository"
-	"github.com/templui/goilerplate/internal/service"
-	"github.com/templui/goilerplate/internal/service/payment"
-	"github.com/templui/goilerplate/internal/storage"
+	"github.com/kakarotDevs/mygoilerplate/internal/config"
+	"github.com/kakarotDevs/mygoilerplate/internal/db"
+	"github.com/kakarotDevs/mygoilerplate/internal/repository"
+	"github.com/kakarotDevs/mygoilerplate/internal/service"
+	"github.com/kakarotDevs/mygoilerplate/internal/storage"
 )
 
 type App struct {
-	Cfg                 *config.Config
-	DB                  *sqlx.DB
-	AuthService         *service.AuthService
-	UserService         *service.UserService
-	ProfileService      *service.ProfileService
-	EmailService        *service.EmailService
-	FileService         *service.FileService
-	SubscriptionService *service.SubscriptionService
-	PaymentService      payment.Provider
-	GoalService         *service.GoalService
-	BlogService         *service.BlogService
-	DocsService         *service.DocsService
-	LegalService        *service.LegalService
+	Cfg            *config.Config
+	DB             *sqlx.DB
+	AuthService    *service.AuthService
+	UserService    *service.UserService
+	ProfileService *service.ProfileService
+	EmailService   *service.EmailService
+	FileService    *service.FileService
+	GoalService    *service.GoalService
+	BlogService    *service.BlogService
+	ShopService    *service.ShopService
+	CartService    *service.CartService
+	OrderService   *service.OrderService
+	LegalService   *service.LegalService
 }
 
 func New(cfg *config.Config) (*App, error) {
@@ -46,9 +45,9 @@ func New(cfg *config.Config) (*App, error) {
 	profileRepository := repository.NewProfileRepository(database)
 	tokenRepository := repository.NewTokenRepository(database)
 	fileRepository := repository.NewFileRepository(database)
-	subscriptionRepository := repository.NewSubscriptionRepository(database)
 	goalRepository := repository.NewGoalRepository(database)
 	goalEntryRepository := repository.NewGoalEntryRepository(database)
+	orderRepository := repository.NewOrderRepository(database)
 
 	// Storage
 	fileStorage, err := storage.New(cfg)
@@ -66,20 +65,14 @@ func New(cfg *config.Config) (*App, error) {
 		cfg.IsDevelopment(),
 	)
 	fileService := service.NewFileService(fileRepository, fileStorage)
-	subscriptionService := service.NewSubscriptionService(subscriptionRepository)
-
-	// Initialize payment provider based on config
-	paymentProvider, err := payment.NewProvider(cfg, subscriptionService)
-	if err != nil {
-		return nil, fmt.Errorf("failed to initialize payment provider: %v", err)
-	}
-
-	goalService := service.NewGoalService(goalRepository, goalEntryRepository, fileRepository, subscriptionService)
+	shopService := service.NewShopService(cfg.ContentPath)
+	cartService := service.NewCartService(cfg.JWTSecret, shopService)
+	orderService := service.NewOrderService(orderRepository)
+	goalService := service.NewGoalService(goalRepository, goalEntryRepository, fileRepository)
 	authService := service.NewAuthService(
 		userRepository,
 		profileRepository,
 		tokenRepository,
-		subscriptionService,
 		emailService,
 		cfg.JWTSecret,
 		cfg.IsProduction(),
@@ -89,26 +82,25 @@ func New(cfg *config.Config) (*App, error) {
 		cfg.TokenEmailChangeExpiry,
 		cfg.TokenMagicLinkExpiry,
 	)
-	userService := service.NewUserService(userRepository, profileRepository, fileService, emailService, subscriptionService)
+	userService := service.NewUserService(userRepository, profileRepository, fileService, emailService)
 	profileService := service.NewProfileService(profileRepository)
 	blogService := service.NewBlogService(cfg.ContentPath)
-	docsService := service.NewDocsService(cfg.ContentPath)
 	legalService := service.NewLegalService(cfg.ContentPath)
 
 	return &App{
-		Cfg:                 cfg,
-		DB:                  database,
-		AuthService:         authService,
-		UserService:         userService,
-		ProfileService:      profileService,
-		EmailService:        emailService,
-		FileService:         fileService,
-		SubscriptionService: subscriptionService,
-		PaymentService:      paymentProvider,
-		GoalService:         goalService,
-		BlogService:         blogService,
-		DocsService:         docsService,
-		LegalService:        legalService,
+		Cfg:            cfg,
+		DB:             database,
+		AuthService:    authService,
+		UserService:    userService,
+		ProfileService: profileService,
+		EmailService:   emailService,
+		FileService:    fileService,
+		GoalService:    goalService,
+		BlogService:    blogService,
+		ShopService:    shopService,
+		CartService:    cartService,
+		OrderService:   orderService,
+		LegalService:   legalService,
 	}, nil
 }
 

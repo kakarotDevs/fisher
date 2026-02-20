@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/templui/goilerplate/internal/ctxkeys"
+	"github.com/kakarotDevs/mygoilerplate/internal/ctxkeys"
 )
 
 const (

@@ -1,0 +1,132 @@
+package pages
+
+import (
+	"fmt"
+
+	"github.com/kakarotDevs/mygoilerplate/internal/ctxkeys"
+	"github.com/kakarotDevs/mygoilerplate/internal/model"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/blocks"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/button"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/card"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/csrf"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/layouts"
+)
+
+templ Cart(cart *model.Cart) {
+	@layouts.Base(layouts.SEOProps{
+		Title:       "Your Cart",
+		Description: "Review items in your cart and proceed to checkout.",
+		Path:        ctxkeys.URLPath(ctx),
+	}) {
+		@blocks.Navbar()
+		<section class="relative overflow-hidden">
+			<div class="absolute inset-0 bg-gradient-to-b from-muted/40 via-background to-background"></div>
+			<div class="container relative mx-auto px-4 py-16">
+				<h1 class="text-4xl font-bold">Your Cart</h1>
+				<p class="mt-2 text-muted-foreground">Review selections and adjust quantities before checkout.</p>
+				@templ.Fragment("cart-content") {
+					<div id="cart-content" class="mt-10 grid gap-8 lg:grid-cols-[2fr_1fr]">
+						if cart == nil || len(cart.Lines) == 0 {
+							<div class="rounded-2xl border border-dashed p-10 text-center">
+								<p class="text-lg font-semibold">Your cart is empty</p>
+								<p class="mt-2 text-muted-foreground">Pick a door or hardware set to get started.</p>
+								@button.Button(button.Props{Href: "/shop", Class: "mt-6"}) {
+									Browse Shop
+								}
+							</div>
+						} else {
+							<div class="space-y-4">
+								for _, line := range cart.Lines {
+									@card.Card(card.Props{Class: "border-border/60 bg-background/80"}) {
+										@card.Content() {
+											<div class="flex flex-col gap-4 md:flex-row md:items-center">
+												<img src={ line.Product.Image } alt={ line.Product.Name } class="h-24 w-24 rounded-md object-cover" />
+												<div class="flex-1">
+													<h3 class="text-lg font-semibold">{ line.Product.Name }</h3>
+													<p class="text-sm text-muted-foreground">{ line.Product.Category }</p>
+												</div>
+												<div class="flex flex-wrap items-center gap-3">
+													<form
+														action={ fmt.Sprintf("/cart/items/%s", line.Product.ID) }
+														method="POST"
+														hx-patch={ fmt.Sprintf("/cart/items/%s", line.Product.ID) }
+														hx-target="#cart-content"
+														hx-swap="innerHTML"
+													>
+														@csrf.Token()
+														<input type="number" name="quantity" min="1" value={ fmt.Sprintf("%d", line.Quantity) } class="h-10 w-20 rounded-md border border-input bg-background px-2 text-sm" />
+														@button.Button(button.Props{Type: "submit", Variant: button.VariantOutline}) {
+															Update
+														}
+													</form>
+													<form
+														action={ fmt.Sprintf("/cart/items/%s", line.Product.ID) }
+														method="POST"
+														hx-delete={ fmt.Sprintf("/cart/items/%s", line.Product.ID) }
+														hx-target="#cart-content"
+														hx-swap="innerHTML"
+													>
+														@csrf.Token()
+														@button.Button(button.Props{Type: "submit", Variant: button.VariantGhost}) {
+															Remove
+														}
+													</form>
+												</div>
+												<div class="text-right text-lg font-semibold">
+													{ formatMoney(line.LineTotal, cart.Currency) }
+												</div>
+											</div>
+										}
+									}
+								}
+								<form action="/cart/clear" method="POST" class="pt-2" hx-post="/cart/clear" hx-target="#cart-content" hx-swap="innerHTML">
+									@csrf.Token()
+									@button.Button(button.Props{Type: "submit", Variant: button.VariantGhost}) {
+										Clear Cart
+									}
+								</form>
+							</div>
+							<div>
+								@card.Card(card.Props{Class: "border-border/60 bg-background/90"}) {
+									@card.Header() {
+										@card.Title() { Order Summary }
+										@card.Description() { Taxes and shipping calculated at checkout. }
+									}
+									@card.Content() {
+										<div class="space-y-2 text-sm">
+											<div class="flex items-center justify-between">
+												<span>Subtotal</span>
+												<span>{ formatMoney(cart.Subtotal, cart.Currency) }</span>
+											</div>
+											<div class="flex items-center justify-between">
+												<span>Shipping</span>
+												<span>{ formatMoney(cart.Shipping, cart.Currency) }</span>
+											</div>
+											<div class="flex items-center justify-between">
+												<span>Tax</span>
+												<span>{ formatMoney(cart.Tax, cart.Currency) }</span>
+											</div>
+											<div class="flex items-center justify-between text-base font-semibold">
+												<span>Total</span>
+												<span>{ formatMoney(cart.Total, cart.Currency) }</span>
+											</div>
+										</div>
+									}
+									@card.Footer() {
+										@button.Button(button.Props{Href: "/checkout", Class: "w-full"}) {
+											Proceed to Checkout
+										}
+									}
+								}
+								<div class="mt-4 rounded-lg border border-dashed p-4 text-xs text-muted-foreground">
+									Need a quote for a larger order? Reach out to support for custom pricing.
+								</div>
+							</div>
+						}
+					</div>
+				}
+			</div>
+		</section>
+		@blocks.Footer()
+	}
+}

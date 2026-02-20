@@ -3,20 +3,19 @@ package ctxkeys
 import (
 	"context"
 
-	"github.com/templui/goilerplate/internal/config"
-	"github.com/templui/goilerplate/internal/model"
+	"github.com/kakarotDevs/mygoilerplate/internal/config"
+	"github.com/kakarotDevs/mygoilerplate/internal/model"
 )
 
 // contextKey is a type for context keys to avoid collisions
 type contextKey string
 
 const (
-	UserKey         contextKey = "user"
-	ProfileKey      contextKey = "profile"
-	SubscriptionKey contextKey = "subscription"
-	URLPathKey      contextKey = "url_path"
-	ConfigKey       contextKey = "config"
-	CSRFTokenKey    contextKey = "csrf_token"
+	UserKey      contextKey = "user"
+	ProfileKey   contextKey = "profile"
+	URLPathKey   contextKey = "url_path"
+	ConfigKey    contextKey = "config"
+	CSRFTokenKey contextKey = "csrf_token"
 )
 
 func User(ctx context.Context) *model.User {
@@ -53,15 +52,6 @@ func Profile(ctx context.Context) *model.Profile {
 
 func WithProfile(ctx context.Context, profile *model.Profile) context.Context {
 	return context.WithValue(ctx, ProfileKey, profile)
-}
-
-func Subscription(ctx context.Context) *model.Subscription {
-	subscription, _ := ctx.Value(SubscriptionKey).(*model.Subscription)
-	return subscription
-}
-
-func WithSubscription(ctx context.Context, subscription *model.Subscription) context.Context {
-	return context.WithValue(ctx, SubscriptionKey, subscription)
 }
 
 func CSRFToken(ctx context.Context) string {

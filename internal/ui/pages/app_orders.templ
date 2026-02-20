@@ -1,0 +1,69 @@
+package pages
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/kakarotDevs/mygoilerplate/internal/model"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/badge"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/button"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/components/table"
+	"github.com/kakarotDevs/mygoilerplate/internal/ui/layouts"
+)
+
+templ Orders(orders []*model.Order) {
+	@layouts.App("Orders") {
+		<div class="container max-w-6xl px-6 py-8">
+			<div class="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+				<div>
+					<h1 class="text-3xl font-bold">Orders</h1>
+					<p class="text-muted-foreground mt-2">Track your recent purchases and fulfillment status.</p>
+				</div>
+				@button.Button(button.Props{Href: "/", Variant: button.VariantOutline}) {
+					Back to Main Site
+				}
+			</div>
+			@table.Table() {
+				@table.Header() {
+					@table.Row() {
+						@table.Head() { Order ID }
+						@table.Head() { Date }
+						@table.Head() { Status }
+						@table.Head() { Total }
+						@table.Head() { }
+					}
+				}
+				@table.Body() {
+					if len(orders) == 0 {
+						@table.Row() {
+							@table.Cell() {
+								<div class="py-6 text-muted-foreground">No orders yet.</div>
+							}
+							@table.Cell() {}
+							@table.Cell() {}
+							@table.Cell() {}
+							@table.Cell() {}
+						}
+					}
+					for _, order := range orders {
+						@table.Row() {
+							@table.Cell() { { order.ID } }
+							@table.Cell() { { order.CreatedAt.Format(time.RFC822) } }
+							@table.Cell() {
+								@badge.Badge(badge.Props{Variant: badge.VariantSecondary}) {
+									{ order.Status }
+								}
+							}
+							@table.Cell() { { formatMoney(order.Total, order.Currency) } }
+							@table.Cell() {
+								@button.Button(button.Props{Href: fmt.Sprintf("/app/orders/%s", order.ID), Variant: button.VariantOutline, Size: button.SizeSm}) {
+									View
+								}
+							}
+						}
+					}
+				}
+			}
+		</div>
+	}
+}
